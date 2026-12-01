@@ -108,3 +108,40 @@ class CultureLog(models.Model):
 
     def __str__(self):
         return f"{self.culture.name} - {self.recorded_at}"
+
+
+
+class CultureAttachment(models.Model):
+    """
+    배양일지 관련 첨부파일 관리
+    """
+
+    FILE_TYPE_CHOICES = [
+        ("image", "실험 이미지"),
+        ("csv", "CSV 데이터"),
+        ("excel", "Excel 데이터"),
+        ("other", "기타 파일"),
+    ]
+
+    culture_log = models.ForeignKey(
+        CultureLog,
+        on_delete=models.CASCADE,
+        related_name="attachments"
+    )
+
+    file = models.FileField(
+        upload_to="culture_attachments/%Y/%m/"
+    )
+
+    file_type = models.CharField(
+        max_length=20,
+        choices=FILE_TYPE_CHOICES,
+        default="other"
+    )
+
+    description = models.TextField(blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.file.name

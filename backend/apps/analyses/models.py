@@ -1,6 +1,6 @@
-
 from django.db import models
 from apps.cultures.models import Culture
+from apps.measurements.models import MeasurementDefinition
 
 
 class AnalysisResult(models.Model):
@@ -19,6 +19,14 @@ class AnalysisResult(models.Model):
         ("success", "분석 완료"),
         ("failed", "분석 실패"),
     ]
+
+    target_measurement = models.ForeignKey(
+    MeasurementDefinition,
+    on_delete=models.PROTECT,
+    related_name="analyses",
+    null=True,
+    blank=True,
+    )
 
     culture = models.ForeignKey(
         Culture,
@@ -70,18 +78,16 @@ class AnalysisResult(models.Model):
 
 
 class PredictionPoint(models.Model):
-    """
-    날짜별 생체량 예측 결과 관리
-    """
 
     analysis = models.ForeignKey(
         AnalysisResult,
         on_delete=models.CASCADE,
-        related_name="prediction_points"
+        related_name="prediction_points",
     )
 
     predicted_date = models.DateField()
-    predicted_biomass = models.FloatField()
+
+    predicted_value = models.FloatField()
 
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -91,13 +97,9 @@ class PredictionPoint(models.Model):
         constraints = [
             models.UniqueConstraint(
                 fields=["analysis", "predicted_date"],
-                name="unique_prediction_date"
+                name="unique_prediction_date",
             ),
-            models.CheckConstraint(
-                condition=models.Q(predicted_biomass__gte=0),
-                name="valid_predicted_biomass"
-            )
         ]
 
     def __str__(self):
-        return f"{self.predicted_date}: {self.predicted_biomass}g"
+        return f"{self.predicted_date}: {self.predicted_value}"

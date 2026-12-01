@@ -14,7 +14,7 @@ class PredictionPointSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "predicted_date",
-            "predicted_biomass",
+            "predicted_value",
             "created_at",
         ]
 
@@ -47,6 +47,7 @@ class AnalysisResultSerializer(serializers.ModelSerializer):
             "prediction_points",
             "created_at",
             "updated_at",
+            "target_measurement",
         ]
 
         read_only_fields = fields

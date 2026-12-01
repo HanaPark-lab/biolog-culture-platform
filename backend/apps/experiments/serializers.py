@@ -15,6 +15,7 @@ class ExperimentSerializer(serializers.ModelSerializer):
             "id",
             "user",
             "name",
+            "industry",
             "description",
             "objective",
             "hypothesis",

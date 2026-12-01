@@ -19,6 +19,7 @@ class CultureSerializer(serializers.ModelSerializer):
             "experiment",
             "name",
             "species",
+            "culture_type",
             "group_type",
             "replicate",
             "medium",

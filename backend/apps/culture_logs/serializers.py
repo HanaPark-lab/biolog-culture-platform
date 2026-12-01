@@ -1,6 +1,8 @@
-
 from rest_framework import serializers
 from .models import CultureLog, CultureAttachment
+from apps.measurements.serializers import (
+    MeasurementValueSerializer,
+)
 
 
 class CultureAttachmentSerializer(serializers.ModelSerializer):
@@ -36,6 +38,11 @@ class CultureLogSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
+    measurement_values = MeasurementValueSerializer(
+    many=True,
+    read_only=True,
+    )
+
     class Meta:
         model = CultureLog
 
@@ -54,6 +61,7 @@ class CultureLogSerializer(serializers.ModelSerializer):
             "attachments",
             "created_at",
             "updated_at",
+            "measurement_values",
         ]
 
         read_only_fields = [

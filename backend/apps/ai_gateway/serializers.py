@@ -2,17 +2,22 @@
 from rest_framework import serializers
 
 
-class GrowthPredictionRequestSerializer(serializers.Serializer):
-    """
-    성장 예측 요청
-    """
+class GrowthPredictionRequestSerializer(
+    serializers.Serializer
+):
 
-    culture_id = serializers.IntegerField(min_value=1)
+    culture_id = serializers.IntegerField(
+        min_value=1
+    )
+
+    target_measurement_id = serializers.IntegerField(
+        min_value=1
+    )
 
     prediction_days = serializers.IntegerField(
         min_value=1,
         max_value=30,
-        default=7
+        default=7,
     )
 
 

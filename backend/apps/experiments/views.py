@@ -1,58 +1,77 @@
-from rest_framework import viewsets, status
-from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
+
+from rest_framework.viewsets import ViewSet
+from rest_framework.response import Response
+from rest_framework.pagination import PageNumberPagination
+from rest_framework import status
 
 from .models import Experiment
 from .serializers import ExperimentSerializer
 
 
-class ExperimentViewSet(viewsets.ViewSet):
+class ExperimentPagination(PageNumberPagination):
 
-    # 전체 목록 조회
+    page_size = 6
+    page_size_query_param = "page_size"
+    max_page_size = 20
+
+
+class ExperimentViewSet(ViewSet):
+
+    # 1. 실험 목록 조회
     def list(self, request):
-        experiments = Experiment.objects.all()
-        serializer = ExperimentSerializer(experiments, many=True)
-        return Response(serializer.data)
+        queryset = Experiment.objects.all().order_by("-id")
 
-    # 상세 조회
+        paginator = ExperimentPagination()
+        page = paginator.paginate_queryset(
+            queryset,
+            request,
+        )
+
+        serializer = ExperimentSerializer(
+            page,
+            many=True,
+        )
+
+        return paginator.get_paginated_response(
+            serializer.data
+        )
+
+    # 2. 실험 상세 조회
     def retrieve(self, request, pk=None):
-        experiment = get_object_or_404(Experiment, pk=pk)
+        experiment = get_object_or_404(
+            Experiment,
+            pk=pk,
+        )
+
         serializer = ExperimentSerializer(experiment)
+
         return Response(serializer.data)
 
-    # 실험 생성
+    # 3. 실험 생성
     def create(self, request):
-        serializer = ExperimentSerializer(data=request.data)
+        serializer = ExperimentSerializer(
+            data=request.data,
+        )
+
         serializer.is_valid(raise_exception=True)
         serializer.save()
 
         return Response(
             serializer.data,
-            status=status.HTTP_201_CREATED
+            status=status.HTTP_201_CREATED,
         )
 
-    # 전체 수정
+    # 4. 실험 전체 수정
     def update(self, request, pk=None):
-        experiment = get_object_or_404(Experiment, pk=pk)
-
-        serializer = ExperimentSerializer(
-            experiment,
-            data=request.data
+        experiment = get_object_or_404(
+            Experiment,
+            pk=pk,
         )
-
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
-
-        return Response(serializer.data)
-
-    # 부분 수정
-    def partial_update(self, request, pk=None):
-        experiment = get_object_or_404(Experiment, pk=pk)
 
         serializer = ExperimentSerializer(
             experiment,
             data=request.data,
-            partial=True
         )
 
         serializer.is_valid(raise_exception=True)
@@ -60,11 +79,33 @@ class ExperimentViewSet(viewsets.ViewSet):
 
         return Response(serializer.data)
 
-    # 삭제
+    # 5. 실험 일부 수정
+    def partial_update(self, request, pk=None):
+        experiment = get_object_or_404(
+            Experiment,
+            pk=pk,
+        )
+
+        serializer = ExperimentSerializer(
+            experiment,
+            data=request.data,
+            partial=True,
+        )
+
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return Response(serializer.data)
+
+    # 6. 실험 삭제
     def destroy(self, request, pk=None):
-        experiment = get_object_or_404(Experiment, pk=pk)
+        experiment = get_object_or_404(
+            Experiment,
+            pk=pk,
+        )
+
         experiment.delete()
 
         return Response(
-            status=status.HTTP_204_NO_CONTENT
+            status=status.HTTP_204_NO_CONTENT,
         )

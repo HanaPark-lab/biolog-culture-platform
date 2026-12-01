@@ -1,10 +1,63 @@
+
 from rest_framework import serializers
-from .models import CultureLog
+from .models import CultureLog, CultureAttachment
+
+
+class CultureAttachmentSerializer(serializers.ModelSerializer):
+    """
+    배양일지 첨부파일 Serializer
+    """
+
+    class Meta:
+        model = CultureAttachment
+
+        fields = [
+            "id",
+            "culture_log",
+            "file",
+            "file_type",
+            "description",
+            "created_at",
+        ]
+
+        read_only_fields = [
+            "id",
+            "created_at",
+        ]
 
 
 class CultureLogSerializer(serializers.ModelSerializer):
+    """
+    배양일지 CRUD Serializer
+    """
+
+    attachments = CultureAttachmentSerializer(
+        many=True,
+        read_only=True
+    )
 
     class Meta:
         model = CultureLog
-        fields = "__all__"
-        read_only_fields = ["id", "created_at"]
+
+        fields = [
+            "id",
+            "culture",
+            "recorded_at",
+            "temperature",
+            "salinity",
+            "ph",
+            "light_intensity",
+            "biomass",
+            "biomass_type",
+            "is_contaminated",
+            "memo",
+            "attachments",
+            "created_at",
+            "updated_at",
+        ]
+
+        read_only_fields = [
+            "id",
+            "created_at",
+            "updated_at",
+        ]
